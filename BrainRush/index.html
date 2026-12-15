@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainRush — Think Fast. Solve Smart.</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div>
+<header class="topbar">
+  <a class="brand" href="#" data-go="home"><span class="brain">🧠</span> BRAIN<span>RUSH</span></a>
+  <nav>
+    <button class="nav-btn active" data-view="home">Home</button>
+    <button class="nav-btn" data-view="leaderboard">Leaderboard</button>
+    <button class="nav-btn" data-view="multiplayer">Multiplayer</button>
+  </nav>
+  <div class="topbar-right">
+    <button class="sound-toggle" id="soundToggle" title="Toggle Sound Effects" aria-label="Toggle Sound">🔊</button>
+    <div class="user-chip"><span class="online-dot"></span><span id="playerName">Guest Player</span></div>
+  </div>
+</header>
+
+<main>
+<section id="home" class="view active">
+  <div class="hero">
+    <div class="hero-copy">
+      <div class="eyebrow">THE ULTIMATE BRAIN CHALLENGE</div>
+      <h1>Think Fast.<br><span>Solve Smart.</span><br>Beat Everyone.</h1>
+      <p>45+ clever puzzles across Logic, Riddles, Patterns, and Math. Build streaks, earn speed bonuses, and race friends live!</p>
+      <div class="hero-actions">
+        <button class="primary" id="playBtn">Start Solo Challenge <span>→</span></button>
+        <button class="secondary" data-go="multiplayer">Play Multiplayer Arena</button>
+      </div>
+      <div class="stats">
+        <div><b>45+</b><small>PUZZLES</small></div>
+        <div><b>4</b><small>GAME MODES</small></div>
+        <div><b id="homeBestScore">0</b><small>YOUR BEST XP</small></div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="brain-core">🧠</div>
+      <div class="float-card fc1">⚡ SPEED BONUS +40</div>
+      <div class="float-card fc2">🔥 STREAK MULTIPLIER</div>
+      <div class="float-card fc3">🤖 LIVE AI RIVALS</div>
+    </div>
+  </div>
+
+  <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR MODE</div><h2>Ready for a challenge?</h2></div></div>
+  <div class="mode-grid">
+    <article class="mode-card" data-go="soloIntro" data-preset="classic">
+      <div class="mode-icon purple">🎯</div>
+      <h3>Solo Challenge</h3>
+      <p>Pick Sprint (10), Classic (20), Marathon (30), or 3-Lives Survival for a fast mixed brain workout.</p>
+      <button class="text-btn" data-go="soloIntro">Configure &amp; Play <span>↗</span></button>
+    </article>
+    <article class="mode-card" data-go="multiplayer">
+      <div class="mode-icon blue">👥</div>
+      <h3>4-Player Multiplayer</h3>
+      <p>Create a 4-player room, pick a puzzle category, get live rival solve alerts, or race smart AI bots.</p>
+      <button class="text-btn" data-go="multiplayer">Enter arena <span>↗</span></button>
+    </article>
+    <article class="mode-card" data-go="leaderboard">
+      <div class="mode-icon gold">🏆</div>
+      <h3>Solo Leaderboard</h3>
+      <p>Public Single-Player rankings visible to everyone, sorted by XP score and fastest time.</p>
+      <button class="text-btn" data-go="leaderboard">View rankings <span>↗</span></button>
+    </article>
+  </div>
+</section>
+
+<section id="soloIntro" class="view narrow">
+  <button class="back" data-go="home">← Back</button>
+  <div class="panel intro-panel">
+    <div class="mode-icon purple big">🧩</div>
+    <div class="eyebrow">SOLO MODE SETUP</div>
+    <h2>Your brain. Your rules.</h2>
+    <p>Answer fast for speed bonuses (+40 XP) and chain correct answers for streak multipliers!</p>
+
+    <label class="field-label" for="nameInput">Your player name</label>
+    <input id="nameInput" maxlength="18" placeholder="Enter your name" value="Guest Player">
+
+    <label class="field-label">Select Game Mode</label>
+    <div class="chip-grid" id="modeSelector">
+      <button type="button" class="select-chip" data-mode="sprint"><b>⚡ Sprint</b><small>10 Puzzles</small></button>
+      <button type="button" class="select-chip active" data-mode="classic"><b>🧠 Classic</b><small>20 Puzzles</small></button>
+      <button type="button" class="select-chip" data-mode="marathon"><b>🔥 Marathon</b><small>30 Puzzles</small></button>
+      <button type="button" class="select-chip" data-mode="survival"><b>❤️ Survival</b><small>3 Lives • Endless</small></button>
+    </div>
+
+    <div class="rules">
+      <span>✓ +100 base XP</span>
+      <span>✓ +40 speed bonus (&lt;8s)</span>
+      <span>✓ +25/streak bonus</span>
+      <span>✓ 50/50 &amp; Hint lifelines</span>
+    </div>
+    <button class="primary full" id="beginBtn">Start Challenge <span>→</span></button>
+  </div>
+</section>
+
+<section id="game" class="view game-view">
+  <div class="game-top">
+    <button class="back" id="exitGameBtn">✕ Exit challenge</button>
+    <span class="pill" id="modePill">⚡ SOLO BRAIN ARENA</span>
+    <div class="game-top-right">
+      <span class="lives-pill hidden" id="livesPill">❤️❤️❤️</span>
+      <div class="timer">⏱ <b id="timer">00:00</b></div>
+    </div>
+  </div>
+
+  <div id="mpNotifyContainer" class="mp-notify-container" aria-live="polite"></div>
+  <div id="raceTrack" class="race-track hidden"></div>
+
+  <div class="game-progress-wrap">
+    <div class="progress-caption">
+      <span id="questionCount">PUZZLE 1 / 20</span>
+      <span id="progressLabel">5% COMPLETED</span>
+    </div>
+    <div class="progress-line"><div id="progressFill"></div></div>
+  </div>
+
+  <div class="game-meta">
+    <span class="score-chip">⭐ <b id="score">0 XP</b></span>
+    <span class="streak-chip" id="streakChip">🔥 0 STREAK</span>
+    <span class="focus-chip" id="speedChip">⚡ FAST SOLVE READY</span>
+  </div>
+
+  <div class="puzzle-stage">
+    <aside class="challenge-side">
+      <div class="side-orbit">🧠</div>
+      <div class="side-label">BRAIN POWER</div>
+      <div class="power-meter"><i id="powerMeter"></i></div>
+      <div class="side-stat"><span>Correct</span><b id="correctSoFar">0</b></div>
+      <div class="side-stat"><span>Best streak</span><b id="bestStreakSoFar">0</b></div>
+      <div class="side-stat"><span>Lifelines used</span><b id="hintSoFar">0</b></div>
+      <div class="side-tip">
+        <span>⌨️ SHORTCUTS</span>
+        <p>Press <b>1–4</b> or <b>A–D</b> to pick, <b>Enter</b> to lock, <b>H</b> for hint.</p>
+      </div>
+    </aside>
+
+    <div class="panel puzzle-panel">
+      <div id="xpToast" class="xp-toast"></div>
+      <div class="question-head">
+        <div>
+          <div class="puzzle-type" id="puzzleType">LOGIC PUZZLE</div>
+          <div class="question-subtitle" id="questionSubtitle">CAN YOU CRACK THIS ONE?</div>
+        </div>
+        <span class="difficulty-badge" id="difficultyBadge">WARM UP</span>
+      </div>
+
+      <h2 id="question">Loading puzzle...</h2>
+      <p id="instruction">Choose the best answer. Trust your instincts!</p>
+
+      <div id="answerArea"></div>
+
+      <div class="game-bottom">
+        <div class="lifeline-group">
+          <button class="secondary hint-button" id="hintBtn">💡 Hint <small>−20 XP</small></button>
+          <button class="secondary hint-button" id="fiftyBtn">✂️ 50/50 <small>−35 XP</small></button>
+        </div>
+        <button class="primary" id="submitBtn">Lock my answer <span>→</span></button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+      <div id="hintText" class="hint"></div>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="view narrow">
+  <div class="panel result-panel">
+    <div class="result-trophy" id="resultTrophy">🏆</div>
+    <div class="eyebrow" id="resultEyebrow">CHALLENGE COMPLETE</div>
+    <h2 id="resultTitle">Brilliant work!</h2>
+    <p id="resultSubtitle">Your brain just got a serious workout.</p>
+
+    <div id="multiplayerPodium" class="podium hidden"></div>
+
+    <div class="result-stats four">
+      <div><b id="finalScore">0</b><small>TOTAL XP</small></div>
+      <div><b id="finalTime">00:00</b><small>TIME</small></div>
+      <div><b id="finalCorrect">0/20</b><small>ACCURACY</small></div>
+      <div><b id="finalStreak">0</b><small>BEST STREAK</small></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="primary full" id="saveResultBtn">Save score to leaderboard</button>
+      <div class="result-btn-row">
+        <button class="secondary full" id="playAgainBtn">Play Again ↻</button>
+        <button class="secondary full" data-go="home">Back to Home</button>
+      </div>
+    </div>
+
+    <div class="review-section">
+      <button type="button" class="text-btn" id="toggleReviewBtn">Show Answer Breakdown <span>▾</span></button>
+      <div id="reviewList" class="review-list hidden"></div>
+    </div>
+  </div>
+</section>
+
+<section id="leaderboard" class="view narrow">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">SINGLE-PLAYER PUBLIC RANKINGS</div>
+      <h2>Solo Leaderboard</h2>
+      <p>Visible to everyone — ranked by solo XP score, then fastest completion time.</p>
+    </div>
+  </div>
+  <div class="panel table-panel">
+    <div class="table-head"><span>RANK / PLAYER</span><span>MODE</span><span>SCORE</span><span>TIME</span></div>
+    <div id="leaderRows"></div>
+  </div>
+  <p class="note" id="leaderNote">Synced with local server leaderboard.</p>
+</section>
+
+<section id="multiplayer" class="view narrow">
+  <button class="back" data-go="home">← Back</button>
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">COMPETE WITH FRIENDS OR AI</div>
+      <h2>Multiplayer Arena</h2>
+      <p>Choose whether to host a new 4-player room or join an existing one with a code.</p>
+    </div>
+  </div>
+
+  <div id="mpChoice" class="mode-grid two">
+    <article class="mode-card mp-choice-card" id="chooseCreateBtn">
+      <div class="mode-icon blue">🚀</div>
+      <h3>Create a Room</h3>
+      <p>Host a private 4-player room, pick a puzzle category &amp; race length, and invite friends or AI bots.</p>
+      <button type="button" class="primary full">Create Room <span>→</span></button>
+    </article>
+
+    <article class="mode-card mp-choice-card" id="chooseJoinBtn">
+      <div class="mode-icon purple">🔑</div>
+      <h3>Join a Room</h3>
+      <p>Already have a room code from a friend? Enter the code and join the 4-player arena.</p>
+      <button type="button" class="secondary full">Join with Code <span>→</span></button>
+    </article>
+  </div>
+
+  <div id="mpCreatePanel" class="panel mp-step-panel hidden">
+    <button type="button" class="back" id="mpBackFromCreate">← Back to Create / Join</button>
+    <div class="mode-icon blue">🚀</div>
+    <h3>Create a 4-player room</h3>
+    <p>Host a private 4-player race and pick your puzzle category.</p>
+    <label class="field-label" for="hostName">Your name</label>
+    <input id="hostName" maxlength="18" placeholder="Your name" value="Player 1">
+    <label class="field-label">Puzzle Category</label>
+    <div class="chip-grid five compact-cats" id="mpCategorySelector">
+      <button type="button" class="select-chip active" data-cat="ALL">All Mix</button>
+      <button type="button" class="select-chip" data-cat="LOGIC">Logic</button>
+      <button type="button" class="select-chip" data-cat="RIDDLE">Riddles</button>
+      <button type="button" class="select-chip" data-cat="PATTERN">Patterns</button>
+      <button type="button" class="select-chip" data-cat="MATH">Math</button>
+    </div>
+    <label class="field-label">Race length</label>
+    <div class="chip-grid three" id="raceLengthSelector">
+      <button type="button" class="select-chip active" data-count="10">10 Puzzles</button>
+      <button type="button" class="select-chip" data-count="15">15 Puzzles</button>
+      <button type="button" class="select-chip" data-count="20">20 Puzzles</button>
+    </div>
+    <button class="primary full" id="createRoom">Create 4-Player Room <span>→</span></button>
+    <div id="createNotice" class="feedback"></div>
+  </div>
+
+  <div id="mpJoinPanel" class="panel mp-step-panel hidden">
+    <button type="button" class="back" id="mpBackFromJoin">← Back to Create / Join</button>
+    <div class="mode-icon purple">🔑</div>
+    <h3>Join a 4-player room</h3>
+    <p>Enter the room code shared by your host to enter the lobby.</p>
+    <label class="field-label" for="joinCode">Room code</label>
+    <input id="joinCode" placeholder="e.g. BR4821" maxlength="8">
+    <label class="field-label" for="joinName">Your name</label>
+    <input id="joinName" maxlength="18" placeholder="Your name" value="Player 2">
+    <button class="primary full" id="joinRoom">Join 4-Player Room <span>→</span></button>
+    <div id="joinNotice" class="feedback"></div>
+  </div>
+
+  <div id="roomPanel" class="panel room-panel hidden">
+    <div class="room-head">
+      <div>
+        <div class="eyebrow">4-PLAYER LIVE ROOM LOBBY</div>
+        <div class="room-code-row">
+          <div class="room-code" id="roomCode">BR0000</div>
+          <button type="button" class="secondary small-btn" id="copyCodeBtn">📋 Copy</button>
+        </div>
+      </div>
+      <div class="room-badges">
+        <span class="pill" id="roomCategoryPill">ALL MIX</span>
+        <span class="pill" id="roomStatusPill">1 / 4 PLAYERS • LOBBY</span>
+      </div>
+    </div>
+    <p id="roomSubtext">Up to 4 players can join with this code across tabs/devices, or add AI rivals to fill the 4-player room!</p>
+    <div id="roomPlayers"></div>
+    <div class="room-actions" id="hostRoomActions">
+      <button type="button" class="secondary" id="addBotBtn">🤖 + Add AI Rival</button>
+      <button type="button" class="primary" id="startRace">Start Live Race <span>→</span></button>
+    </div>
+    <div class="room-footer-row">
+      <button type="button" class="back" id="leaveRoomBtn">← Leave room</button>
+    </div>
+    <div id="roomNotice" class="feedback"></div>
+  </div>
+</section>
+</main>
+
+<footer>© 2026 BRAINRUSH <span>THINK FAST • SOLVE SMART</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
